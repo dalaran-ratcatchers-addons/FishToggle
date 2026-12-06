@@ -1,4 +1,4 @@
-![Curseforge](https://www.curseforge.com/wow/addons/fishtoggle)
+[Curseforge](https://www.curseforge.com/wow/addons/fishtoggle)
 
 # FishToggle
 
