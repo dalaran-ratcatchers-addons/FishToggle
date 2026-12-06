@@ -1,3 +1,5 @@
+![Curseforge](https://www.curseforge.com/wow/addons/fishtoggle)
+
 # FishToggle
 
 Ett World of Warcraft-tillägg som låter dig växla mellan dina vanliga vapen och ett fiskespö via en knapp vid minikartan. Du kan också kasta och fånga fisk med mellanslag.
