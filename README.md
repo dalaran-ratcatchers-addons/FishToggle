@@ -25,6 +25,7 @@ Ha Fishing inlärt och ett fiskespö i väskorna. Bär dina vanliga vapen först
 | Högerklick på minikartsknappen | Kasta Fishing. |
 | Dra minikartsknappen | Flytta den runt minikartan. |
 | Mellanslag med fiskespö utrustat | Kasta Fishing, eller interagera med flötet under pågående fiske. |
+| Apply lure ▼ i betespanelen | Välj ett bete ur väskorna och sätt det på fiskespöet. |
 | Dra informationsrutan | Flytta rutan som visas när mellanslag används för fiske. |
 
 Om du har flera fiskespön väljs det med högst föremålsnivå i väskorna, inte nödvändigtvis det med högst fiskebonus. Vapnen för huvudhand och andra hand sparas per karaktär och finns kvar efter utloggning.
@@ -43,6 +44,10 @@ Fiskeläget aktiverar också spelets kugghjulsikon över flötet när spelet vä
 Informationsrutan **Fishing active** visas när mellanslag är kopplat till fiske. Den pulserar under pågående kast; pulseringen betyder inte att det har nappat. Du behöver själv tajma fångsten.
 
 Rutan visar också `grundskill + bonus / zonens fiskenivå`, exempelvis `150 + 25 / 225`. Värdena uppdateras medan rutan visas, även när bonusar ändras eller löper ut. Zonens nivå är ett riktvärde för säker fångst enligt Classic-data, samma som i OpenMap för Forever, inte minimikravet för att kasta. Enskilda vatten och Forevers egna områden kan avvika. Okända värden visas som `?`.
+
+### Bete
+
+Till vänster om informationsrutan visas en panel med betet på fiskespöet och hur lång tid som är kvar. Saknar spöet bete visas knappen **Apply lure ▼**, som öppnar en lista över de beten du har i väskorna. Klicka på ett bete för att sätta det på spöet. Listan kan inte öppnas under strid.
 
 När fiskespöet tas av, eller funktionen stängs av, återställs mellanslag till sin vanliga bindning. Ändringar av bindningen som blockeras under strid väntar tills striden är slut.
 
@@ -69,4 +74,4 @@ När mellanslagsfunktionen används justerar tillägget tillfälligt `softTarget
 
 ## Version
 
-Version **1.0.0**, skapad av **Per**.
+Version **1.1.0**, skapad av **Per**.

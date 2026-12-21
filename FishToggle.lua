@@ -240,12 +240,170 @@ local function PositionOverlay()
 	end
 end
 
+-- ** Lure panel **
+-- Sits to the left of the banner: shows the lure on the pole, or a dropdown to put one on.
+-- The dropdown entries are secure buttons ("/use <lure>" + "/use 16"), since using an
+-- item on the pole can't be done from plain addon code.
+
+local LURES = {
+	6529,	-- Shiny Bauble (+25)
+	6530,	-- Nightcrawlers (+50)
+	6811,	-- Aquadynamic Fish Lens (+50)
+	6532,	-- Bright Baubles (+75)
+	7307,	-- Flesh Eating Worm (+75)
+	6533,	-- Aquadynamic Fish Attractor (+100)
+	34861,	-- Sharpened Fish Hook (+100)
+	46006,	-- Glow Worm (+100)
+}
+local GetItemCount = C_Item and C_Item.GetItemCount or GetItemCount
+local GetItemIcon = C_Item and C_Item.GetItemIconByID or GetItemIcon
+
+local lurePanel = CreateFrame("Frame", "FishToggleLurePanel", overlay, "BackdropTemplate")
+lurePanel:SetSize(170, 72)
+lurePanel:SetPoint("RIGHT", overlay, "LEFT", -4, 0)
+lurePanel:SetBackdrop(overlay:GetBackdrop())
+lurePanel:SetBackdropColor(0, 0.08, 0.16, 0.85)
+lurePanel:SetBackdropBorderColor(0.25, 0.75, 1)
+
+local lureTitle = lurePanel:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+lureTitle:SetPoint("TOPLEFT", 10, -8)
+lureTitle:SetText("Lure")
+lureTitle:SetTextColor(0.4, 0.8, 1)
+
+local lureText = lurePanel:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+lureText:SetPoint("TOPLEFT", lureTitle, "BOTTOMLEFT", 0, -4)
+lureText:SetPoint("RIGHT", -8, 0)
+lureText:SetJustifyH("LEFT")
+
+local lureTime = lurePanel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+lureTime:SetPoint("TOPLEFT", lureText, "BOTTOMLEFT", 0, -3)
+
+-- the dropdown toggle, shown when there is no lure on the pole
+local lureDrop = CreateFrame("Button", nil, lurePanel, "UIPanelButtonTemplate")
+lureDrop:SetSize(150, 22)
+lureDrop:SetPoint("BOTTOM", 0, 8)
+lureDrop:SetText("Apply lure  \226\150\188")
+
+local lureList = CreateFrame("Frame", "FishToggleLureList", UIParent, "BackdropTemplate")
+lureList:SetFrameStrata("DIALOG")
+lureList:SetPoint("TOPLEFT", lureDrop, "BOTTOMLEFT", 0, -2)
+lureList:SetBackdrop(overlay:GetBackdrop())
+lureList:SetBackdropColor(0, 0.05, 0.1, 0.95)
+lureList:SetBackdropBorderColor(0.25, 0.75, 1)
+lureList:Hide()
+
+local lureEmpty = lureList:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+lureEmpty:SetPoint("TOPLEFT", 10, -10)
+lureEmpty:SetText("No lures in your bags")
+
+local lureButtons = {}
+
+local function LureButton(i)
+	local b = lureButtons[i]
+	if b then return b end
+	b = CreateFrame("Button", "FishToggleLureButton" .. i, lureList, "SecureActionButtonTemplate")
+	b:SetSize(170, 22)
+	b:SetPoint("TOPLEFT", 6, -6 - (i - 1) * 22)
+	b:RegisterForClicks("AnyUp", "AnyDown")
+	b:SetAttribute("type", "macro")
+	b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+	b.icon = b:CreateTexture(nil, "ARTWORK")
+	b.icon:SetSize(18, 18)
+	b.icon:SetPoint("LEFT", 2, 0)
+	b.text = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	b.text:SetPoint("LEFT", b.icon, "RIGHT", 6, 0)
+	b.text:SetPoint("RIGHT", -4, 0)
+	b.text:SetJustifyH("LEFT")
+	b:HookScript("OnClick", function(_, _, down)
+		if not down and not InCombatLockdown() then lureList:Hide() end
+	end)
+	lureButtons[i] = b
+	return b
+end
+
+-- Fills the dropdown with the lures in your bags (secure attributes: out of combat only)
+local function BuildLureList()
+	if InCombatLockdown() then return end
+	local n = 0
+	for _, id in ipairs(LURES) do
+		local count = GetItemCount(id) or 0
+		if count > 0 then
+			n = n + 1
+			local b = LureButton(n)
+			local name = GetItemInfo(id) or ("item:" .. id)
+			b:SetAttribute("macrotext", "/use item:" .. id .. "\n/use " .. MAIN)
+			b.icon:SetTexture(GetItemIcon(id))
+			b.text:SetText(string.format("%s |cffaaaaaa(%d)|r", name, count))
+			b:Show()
+		end
+	end
+	for i = n + 1, #lureButtons do lureButtons[i]:Hide() end
+	lureEmpty:SetShown(n == 0)
+	lureList:SetSize(182, n == 0 and 32 or n * 22 + 12)
+end
+
+lureDrop:SetScript("OnClick", function()
+	if InCombatLockdown() then return end
+	if lureList:IsShown() then
+		lureList:Hide()
+	else
+		BuildLureList()
+		lureList:Show()
+	end
+end)
+
+local scanTip = CreateFrame("GameTooltip", "FishToggleScanTip", nil, "GameTooltipTemplate")
+
+-- The temporary enchant on the pole is the green tooltip line with a time, e.g. "Fishing Lure +100 (10 min)"
+local function LureName()
+	scanTip:SetOwner(WorldFrame, "ANCHOR_NONE")
+	scanTip:SetInventoryItem("player", MAIN)
+	for i = 2, scanTip:NumLines() do
+		local line = _G["FishToggleScanTipTextLeft" .. i]
+		local text = line and line:GetText()
+		if text and text:match("%(%d+.-%)%s*$") then
+			local r, g, b = line:GetTextColor()
+			if g > 0.9 and r < 0.2 and b < 0.2 then
+				return (text:gsub("%s*%(.-%)%s*$", ""))
+			end
+		end
+	end
+	return "Lure"
+end
+
+local function UpdateLure()
+	local hasLure, expiration = GetWeaponEnchantInfo()
+	if hasLure then
+		lureText:SetText("|cff40ff40" .. LureName() .. "|r")
+		local secs = math.floor((expiration or 0) / 1000)
+		lureTime:SetText(string.format("%d:%02d left", math.floor(secs / 60), secs % 60))
+		lureDrop:Hide()
+		if not InCombatLockdown() then lureList:Hide() end
+	else
+		lureText:SetText("|cffff6060No lure|r")
+		lureTime:SetText("")
+		lureDrop:Show()
+	end
+end
+
+-- Only runs while the banner (its parent) is visible; also catches the lure running out
+local lureElapsed = 0
+lurePanel:SetScript("OnShow", function() lureElapsed = 0 UpdateLure() end)
+lurePanel:SetScript("OnUpdate", function(_, elapsed)
+	lureElapsed = lureElapsed + elapsed
+	if lureElapsed >= 0.5 then
+		lureElapsed = 0
+		UpdateLure()
+	end
+end)
+
 local channeling = false
 
 local function ShowOverlay(active)
 	if not active then
 		pulse:Stop()
 		overlay:Hide()
+		lureList:Hide()
 		return
 	end
 	if channeling then
@@ -457,6 +615,8 @@ events:SetScript("OnEvent", function(self, event, arg1, _, spellID)
 		UpdateBinding()
 
 		self:RegisterEvent("PLAYER_REGEN_ENABLED")
+		self:RegisterEvent("PLAYER_REGEN_DISABLED")
+		self:RegisterEvent("BAG_UPDATE_DELAYED")
 		self:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 		self:RegisterUnitEvent("UNIT_SPELLCAST_CHANNEL_START", "player")
 		self:RegisterUnitEvent("UNIT_SPELLCAST_CHANNEL_STOP", "player")
@@ -466,6 +626,10 @@ events:SetScript("OnEvent", function(self, event, arg1, _, spellID)
 			SetupSecure()
 		end
 		if bindPending then UpdateBinding() end
+	elseif event == "PLAYER_REGEN_DISABLED" then
+		lureList:Hide()	-- secure buttons can't be hidden once combat lockdown starts
+	elseif event == "BAG_UPDATE_DELAYED" then
+		if lureList:IsShown() then BuildLureList() end
 	elseif event == "PLAYER_EQUIPMENT_CHANGED" and (arg1 == MAIN or arg1 == OFF) then
 		RememberWeapons()
 		UpdateButton()
