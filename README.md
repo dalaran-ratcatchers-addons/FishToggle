@@ -26,6 +26,7 @@ Ha Fishing inlärt och ett fiskespö i väskorna. Bär dina vanliga vapen först
 | Dra minikartsknappen | Flytta den runt minikartan. |
 | Mellanslag med fiskespö utrustat | Kasta Fishing, eller interagera med flötet under pågående fiske. |
 | Apply lure ▼ i betespanelen | Välj ett bete ur väskorna och sätt det på fiskespöet. |
+| Vapenknappen i informationsrutan | Sluta fiska och återställ dina sparade vapen. |
 | Dra informationsrutan | Flytta rutan som visas när mellanslag används för fiske. |
 
 Om du har flera fiskespön väljs det med högst föremålsnivå i väskorna, inte nödvändigtvis det med högst fiskebonus. Vapnen för huvudhand och andra hand sparas per karaktär och finns kvar efter utloggning.
@@ -74,4 +75,4 @@ När mellanslagsfunktionen används justerar tillägget tillfälligt `softTarget
 
 ## Version
 
-Version **1.1.0**, skapad av **Per**.
+Version **1.2.0**, skapad av **Per**.

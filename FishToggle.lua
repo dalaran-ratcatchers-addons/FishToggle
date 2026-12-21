@@ -164,7 +164,7 @@ local function FishingZoneLevel()
 end
 
 local overlay = CreateFrame("Frame", "FishToggleOverlay", UIParent, "BackdropTemplate")
-overlay:SetSize(340, 72)
+overlay:SetSize(384, 72)
 overlay:SetFrameStrata("HIGH")
 overlay:SetClampedToScreen(true)
 overlay:SetBackdrop({
@@ -196,6 +196,32 @@ overlayHint:SetPoint("BOTTOMLEFT", overlay, "BOTTOMLEFT", 50, 8)
 
 local overlaySkill = overlay:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 overlaySkill:SetPoint("TOPLEFT", overlayTitle, "BOTTOMLEFT", 0, -5)
+
+-- Same toggle as left-clicking the minimap button; shows the weapon you get back
+local overlayToggle = CreateFrame("Button", "FishToggleOverlayButton", overlay)
+overlayToggle:SetSize(34, 34)
+overlayToggle:SetPoint("RIGHT", -10, 0)
+overlayToggle:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+
+local overlayToggleIcon = overlayToggle:CreateTexture(nil, "ARTWORK")
+overlayToggleIcon:SetAllPoints()
+overlayToggleIcon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+
+local function UpdateOverlayToggle()
+	local weapon = char and char.main
+	overlayToggleIcon:SetTexture(weapon and C_Item.GetItemIconByID(weapon) or "Interface\\Icons\\INV_Sword_04")
+end
+
+overlayToggle:SetScript("OnClick", Toggle)
+overlayToggle:SetScript("OnEnter", function(self)
+	GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+	GameTooltip:AddLine("Stop fishing")
+	GameTooltip:AddLine("Click to equip your weapons", 1, 1, 1)
+	if char and char.main then GameTooltip:AddLine(char.main) end
+	if char and char.off then GameTooltip:AddLine(char.off) end
+	GameTooltip:Show()
+end)
+overlayToggle:SetScript("OnLeave", GameTooltip_Hide)
 
 local function UpdateFishingSkill()
 	local rank, bonus = FishingSkill()
@@ -415,6 +441,7 @@ local function ShowOverlay(active)
 		overlay:SetAlpha(1)
 	end
 	UpdateFishingSkill()
+	UpdateOverlayToggle()
 	overlay:Show()
 end
 
